@@ -1,964 +1,105 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>中不中</title>
-  <style>
-    :root {
-      --paper: #f5ebcf;
-      --paper-deep: #ecdfbf;
-      --paper-red: #f2dfd8;
-      --ink: #33231b;
-      --muted: #786352;
-      --line: rgba(84, 55, 33, 0.18);
-      --line-strong: rgba(84, 55, 33, 0.28);
-      --red: #a62121;
-      --red-deep: #821b1b;
-      --green: #2f8a43;
-      --green-deep: #1f6730;
-      --gold: #8a6438;
-      --cream: rgba(255, 250, 240, 0.78);
-      --shadow: 0 18px 60px rgba(72, 48, 27, 0.14);
-      --radius-xl: 34px;
-      --radius-lg: 24px;
-      --radius-md: 18px;
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      min-height: 100vh;
-      color: var(--ink);
-      font-family: "STKaiti", "KaiTi", "FangSong", serif;
-      background:
-        radial-gradient(circle at top, rgba(255, 250, 240, 0.82), transparent 26%),
-        linear-gradient(180deg, #f8f0d9 0%, var(--paper) 48%, var(--paper-deep) 100%);
-      transition: background 0.35s ease;
-      overflow-x: hidden;
-    }
-
-    body::before,
-    body::after {
-      content: "";
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    body::before {
-      background:
-        linear-gradient(to right, rgba(138, 100, 56, 0.05) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(138, 100, 56, 0.05) 1px, transparent 1px);
-      background-size: 110px 110px;
-      mask-image: radial-gradient(circle at center, black 42%, transparent 100%);
-      opacity: 0.3;
-    }
-
-    body::after {
-      background:
-        radial-gradient(circle at 10% 18%, rgba(166, 33, 33, 0.08), transparent 16%),
-        radial-gradient(circle at 90% 12%, rgba(47, 138, 67, 0.06), transparent 14%),
-        radial-gradient(circle at 50% 100%, rgba(138, 100, 56, 0.08), transparent 22%);
-    }
-
-    body.result-unsafe {
-      background:
-        radial-gradient(circle at top, rgba(255, 247, 244, 0.85), transparent 26%),
-        linear-gradient(180deg, #f8ece7 0%, #f3e2db 44%, var(--paper-red) 100%);
-    }
-
-    .page {
-      position: relative;
-      z-index: 1;
-      width: min(1180px, calc(100% - 26px));
-      margin: 20px auto 34px;
-    }
-
-    .board {
-      position: relative;
-      border-radius: 38px;
-      background: linear-gradient(180deg, rgba(255, 252, 246, 0.82), rgba(249, 241, 225, 0.9));
-      border: 1px solid rgba(109, 77, 48, 0.18);
-      box-shadow: var(--shadow);
-      overflow: hidden;
-      backdrop-filter: blur(8px);
-    }
-
-    .board::before {
-      content: "";
-      position: absolute;
-      inset: 14px;
-      border: 1px solid rgba(138, 100, 56, 0.16);
-      border-radius: 28px;
-      pointer-events: none;
-    }
-
-    .hero {
-      padding: 36px 38px 26px;
-      text-align: center;
-      background:
-        linear-gradient(180deg, rgba(255, 249, 239, 0.9), rgba(244, 232, 207, 0.78)),
-        radial-gradient(circle at 50% -10%, rgba(166, 33, 33, 0.08), transparent 40%);
-      border-bottom: 1px solid rgba(138, 100, 56, 0.12);
-    }
-
-    .plaque {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-width: min(100%, 320px);
-      padding: 14px 26px;
-      border-radius: 999px;
-      background: linear-gradient(180deg, #6a221c, #4e1814);
-      color: #f7ecdd;
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.16), 0 12px 28px rgba(78, 24, 20, 0.2);
-      font-size: clamp(24px, 2.8vw, 34px);
-      letter-spacing: 0.18em;
-      text-indent: 0.18em;
-      margin-bottom: 18px;
-    }
-
-    .title {
-      margin: 0;
-      font-size: clamp(52px, 7vw, 88px);
-      line-height: 1;
-      letter-spacing: 0.16em;
-      text-indent: 0.16em;
-      color: #5c221a;
-    }
-
-    .subtitle {
-      margin: 18px auto 0;
-      max-width: 26em;
-      font-size: clamp(22px, 2.3vw, 30px);
-      line-height: 1.85;
-      color: #6f5948;
-    }
-
-    .content {
-      display: grid;
-      grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
-      gap: 22px;
-      padding: 22px;
-      align-items: start;
-    }
-
-    .card {
-      background: var(--cream);
-      border: 1px solid var(--line);
-      border-radius: var(--radius-xl);
-      box-shadow: 0 10px 22px rgba(72, 48, 27, 0.06);
-      overflow: hidden;
-    }
-
-    .card-head {
-      padding: 22px 24px 0;
-    }
-
-    .card-kicker {
-      display: inline-block;
-      font-size: 18px;
-      letter-spacing: 0.16em;
-      color: var(--gold);
-      margin-bottom: 8px;
-    }
-
-    .card-title {
-      margin: 0;
-      font-size: clamp(32px, 3vw, 42px);
-      line-height: 1.3;
-      color: #4d2319;
-    }
-
-    .card-desc {
-      margin: 10px 0 0;
-      font-size: 22px;
-      line-height: 1.8;
-      color: var(--muted);
-    }
-
-    .card-body {
-      padding: 22px 24px 26px;
-    }
-
-    .prompt-line {
-      margin: 0 0 14px;
-      font-size: 24px;
-      line-height: 1.85;
-      color: #5f3026;
-      font-weight: 700;
-    }
-
-    label {
-      display: block;
-      margin-bottom: 10px;
-      font-size: 24px;
-      font-weight: 700;
-      color: #4d2319;
-    }
-
-    .field-tip {
-      margin: 0 0 12px;
-      font-size: 20px;
-      line-height: 1.8;
-      color: var(--muted);
-    }
-
-    textarea {
-      width: 100%;
-      min-height: 260px;
-      border: 2px solid rgba(109, 77, 48, 0.16);
-      border-radius: 22px;
-      background: rgba(255, 253, 248, 0.94);
-      color: var(--ink);
-      font-family: inherit;
-      font-size: 23px;
-      line-height: 1.9;
-      padding: 18px 20px;
-      outline: none;
-      resize: vertical;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    textarea:focus {
-      border-color: rgba(166, 33, 33, 0.34);
-      box-shadow: 0 0 0 5px rgba(166, 33, 33, 0.1);
-    }
-
-    .helper-list {
-      margin-top: 16px;
-      display: grid;
-      gap: 10px;
-    }
-
-    .helper-item {
-      padding: 12px 14px;
-      border-radius: 16px;
-      background: rgba(138, 100, 56, 0.06);
-      border: 1px solid rgba(138, 100, 56, 0.12);
-      font-size: 20px;
-      line-height: 1.7;
-      color: #6b5340;
-    }
-
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 14px;
-      margin-top: 20px;
-    }
-
-    button {
-      border: none;
-      border-radius: 999px;
-      padding: 16px 28px;
-      font-family: inherit;
-      font-size: 24px;
-      line-height: 1.2;
-      cursor: pointer;
-      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease, opacity 0.15s ease;
-    }
-
-    button:hover:not(:disabled) {
-      transform: translateY(-2px);
-    }
-
-    button:active:not(:disabled) {
-      transform: translateY(1px) scale(0.985);
-    }
-
-    button:disabled {
-      opacity: 0.68;
-      cursor: wait;
-    }
-
-    .primary {
-      color: #fff3ed;
-      background: linear-gradient(180deg, #b42d2d, var(--red));
-      box-shadow: 0 12px 24px rgba(166, 33, 33, 0.22);
-    }
-
-    .primary:hover:not(:disabled) {
-      background: linear-gradient(180deg, #c23434, #b02424);
-    }
-
-    .secondary {
-      color: #5b4030;
-      background: linear-gradient(180deg, #ead8b1, #dbc28c);
-      box-shadow: 0 10px 22px rgba(138, 100, 56, 0.16);
-    }
-
-    .status {
-      min-height: 36px;
-      margin-top: 16px;
-      font-size: 22px;
-      line-height: 1.7;
-      color: #7a5b47;
-    }
-
-    .result-panel {
-      display: grid;
-      gap: 16px;
-      grid-template-rows: auto auto 1fr;
-    }
-
-    .result-stage {
-      position: relative;
-      min-height: 420px;
-      border-radius: var(--radius-xl);
-      border: 1px solid var(--line);
-      background:
-        linear-gradient(180deg, rgba(255, 253, 248, 0.96), rgba(244, 234, 214, 0.88)),
-        repeating-linear-gradient(180deg, transparent 0 34px, rgba(138, 100, 56, 0.03) 34px 35px);
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 28px;
-    }
-
-    .result-stage::before {
-      content: "";
-      position: absolute;
-      inset: 16px;
-      border-radius: 26px;
-      border: 1px solid rgba(138, 100, 56, 0.12);
-    }
-
-    .result-stage.unsafe {
-      background:
-        linear-gradient(180deg, rgba(255, 248, 246, 0.98), rgba(247, 228, 221, 0.92)),
-        repeating-linear-gradient(180deg, transparent 0 34px, rgba(166, 33, 33, 0.03) 34px 35px);
-    }
-
-    .placeholder {
-      text-align: center;
-      max-width: 17em;
-    }
-
-    .placeholder strong {
-      display: block;
-      font-size: clamp(36px, 4vw, 52px);
-      margin-bottom: 12px;
-      color: #5e231b;
-    }
-
-    .placeholder span {
-      display: block;
-      font-size: 24px;
-      line-height: 1.85;
-      color: var(--muted);
-    }
-
-    .loading {
-      display: none;
-      text-align: center;
-      max-width: 16em;
-    }
-
-    .loading.show {
-      display: block;
-    }
-
-    .loading-wheel {
-      width: 120px;
-      height: 120px;
-      margin: 0 auto 18px;
-      border-radius: 50%;
-      border: 6px solid rgba(166, 33, 33, 0.14);
-      border-top-color: rgba(166, 33, 33, 0.6);
-      animation: spin 1.1s linear infinite;
-    }
-
-    .loading-text {
-      font-size: 28px;
-      line-height: 1.8;
-      color: #6d3529;
-      font-weight: 700;
-    }
-
-    .vision {
-      display: none;
-      width: 100%;
-      justify-items: center;
-      text-align: center;
-      gap: 14px;
-      animation: riseIn 0.36s ease;
-    }
-
-    .vision.show {
-      display: grid;
-    }
-
-    .seal {
-      position: relative;
-      width: min(70vw, 280px);
-      height: min(70vw, 280px);
-      display: grid;
-      place-items: center;
-      font-weight: 800;
-      letter-spacing: 0.12em;
-      text-indent: 0.12em;
-      box-shadow: 0 18px 30px rgba(58, 39, 19, 0.12);
-    }
-
-    .seal span {
-      font-size: clamp(94px, 14vw, 136px);
-      line-height: 1;
-    }
-
-    .seal::before,
-    .seal::after {
-      content: "";
-      position: absolute;
-      inset: 14px;
-      border: 2px dashed currentColor;
-      opacity: 0.34;
-    }
-
-    .seal::after {
-      inset: 30px;
-      opacity: 0.16;
-    }
-
-    .seal-round {
-      border-radius: 50%;
-      border: 12px solid currentColor;
-      background: radial-gradient(circle, rgba(255,255,255,0.22), rgba(47, 138, 67, 0.12));
-    }
-
-    .seal-square {
-      border-radius: 20px;
-      border: 12px solid currentColor;
-      background: linear-gradient(180deg, rgba(255,255,255,0.18), rgba(166, 33, 33, 0.12));
-      transform: rotate(-6deg);
-    }
-
-    .seal-round,
-    .seal-round::before,
-    .seal-round::after {
-      color: var(--green);
-    }
-
-    .seal-square,
-    .seal-square::before,
-    .seal-square::after {
-      color: var(--red);
-    }
-
-    .vision-text {
-      font-size: clamp(26px, 2.7vw, 38px);
-      line-height: 1.7;
-      color: #5d3025;
-    }
-
-    .vision-warning {
-      font-size: clamp(30px, 3.1vw, 44px);
-      line-height: 1.55;
-      color: var(--red-deep);
-      font-weight: 800;
-      max-width: 11em;
-    }
-
-    .summary-bar {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 12px;
-    }
-
-    .chip {
-      padding: 14px 16px;
-      border-radius: 18px;
-      background: rgba(255, 252, 246, 0.74);
-      border: 1px solid var(--line);
-    }
-
-    .chip-label {
-      margin: 0 0 8px;
-      font-size: 17px;
-      letter-spacing: 0.08em;
-      color: var(--gold);
-    }
-
-    .chip-value {
-      margin: 0;
-      font-size: 22px;
-      line-height: 1.65;
-    }
-
-    .result-card {
-      padding: 24px;
-      border-radius: var(--radius-xl);
-      background: rgba(255, 251, 245, 0.8);
-      border: 1px solid var(--line);
-    }
-
-    .result-card.safe {
-      background: linear-gradient(180deg, rgba(244, 255, 246, 0.95), rgba(229, 245, 233, 0.92));
-      border-color: rgba(47, 138, 67, 0.18);
-    }
-
-    .result-card.unsafe,
-    .result-card.uncertain {
-      background: linear-gradient(180deg, rgba(255, 246, 244, 0.96), rgba(247, 229, 223, 0.92));
-      border-color: rgba(166, 33, 33, 0.18);
-    }
-
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      min-height: 46px;
-      padding: 8px 18px;
-      border-radius: 999px;
-      font-size: 21px;
-      font-weight: 700;
-      margin-bottom: 14px;
-    }
-
-    .badge.safe {
-      color: var(--green-deep);
-      background: rgba(47, 138, 67, 0.12);
-    }
-
-    .badge.unsafe,
-    .badge.uncertain {
-      color: var(--red-deep);
-      background: rgba(166, 33, 33, 0.12);
-    }
-
-    .headline {
-      margin: 0;
-      font-size: clamp(34px, 4vw, 50px);
-      line-height: 1.35;
-      color: #4d2319;
-    }
-
-    .summary,
-    .reasons,
-    .expert-advice {
-      font-size: 23px;
-      line-height: 1.95;
-    }
-
-    .summary {
-      margin: 14px 0 0;
-      color: #5f4a3c;
-    }
-
-    .section-title {
-      margin: 22px 0 10px;
-      font-size: 24px;
-      color: #5f3026;
-    }
-
-    .reasons {
-      margin: 0;
-      padding-left: 1.3em;
-      color: #563f30;
-    }
-
-    .expert-advice {
-      margin: 0;
-      color: #563f30;
-    }
-
-    .footer-note {
-      padding: 0 22px 22px;
-    }
-
-    .notice {
-      padding: 18px 20px;
-      border-radius: 22px;
-      background: rgba(116, 88, 63, 0.08);
-      border: 1px solid rgba(116, 88, 63, 0.08);
-      font-size: 20px;
-      line-height: 1.8;
-      color: #6a5442;
-    }
-
-    @keyframes spin {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
-    }
-
-    @keyframes riseIn {
-      from { opacity: 0; transform: translateY(12px) scale(0.97); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-
-    @media (max-width: 980px) {
-      .content,
-      .summary-bar {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    @media (max-width: 720px) {
-      .page {
-        width: min(100% - 12px, 100%);
-        margin: 10px auto 20px;
-      }
-
-      .hero {
-        padding: 26px 16px 20px;
-      }
-
-      .content,
-      .footer-note {
-        padding-left: 14px;
-        padding-right: 14px;
-      }
-
-      .card-head,
-      .card-body,
-      .result-card {
-        padding-left: 18px;
-        padding-right: 18px;
-      }
-
-      .title {
-        letter-spacing: 0.08em;
-        text-indent: 0.08em;
-      }
-
-      .subtitle,
-      .prompt-line,
-      .card-desc,
-      .field-tip,
-      .helper-item,
-      textarea,
-      .summary,
-      .reasons,
-      .expert-advice,
-      button {
-        font-size: 20px;
-      }
-
-      .status,
-      .chip-value,
-      .loading-text {
-        font-size: 20px;
-      }
-
-      .headline {
-        font-size: 30px;
-      }
-
-      .result-stage {
-        min-height: 340px;
-      }
-
-      button {
-        width: 100%;
-        min-height: 58px;
-      }
-
-      .actions {
-        flex-direction: column;
-      }
-    }
-  </style>
+  <title>Profile</title>
+  <meta name="description" content="A poetic, cinematic profile about memory, presence, and what comes next.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
 </head>
-<body>
-  <main class="page">
-    <div class="board">
-      <section class="hero">
-        <div class="plaque">老中医掌眼</div>
-        <h1 class="title">中不中</h1>
-        <p class="subtitle">
-          把药方、药名、成分或宣传文案写下来，先让老中医帮你辨一辨。
-          话说得太满的，未必是良方；写得清楚的，才好细看。
-        </p>
-      </section>
+<body data-page="profile">
+  <div class="page-shell">
+    <header class="site-header">
+      <nav class="glass-nav" aria-label="Primary">
+        <a href="index.html" aria-current="page">Profile</a>
+        <a href="portfolio.html">Portfolio</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+    </header>
 
-      <section class="content">
-        <section class="card">
-          <div class="card-head">
-            <span class="card-kicker">写方区</span>
-            <h2 class="card-title">把内容写清楚</h2>
-            <p class="card-desc">写得越明白，判断越稳。药名、成分、功效说法、适用人群，最好都带上。</p>
+    <main class="page profile-page">
+      <section class="hero hero--interactive">
+        <div class="hero-ambient hero-ambient--one"></div>
+        <div class="hero-ambient hero-ambient--two"></div>
+        <div class="hero-copy glass-panel hero-profile reveal-panel">
+          <p class="eyebrow">Profile</p>
+          <div class="hero-motion" data-parallax>
+            <h1 class="hero-title">
+              <span class="hero-line">I am</span>
+              <span class="hero-line">a sequence</span>
+              <span class="hero-line">of moments.</span>
+            </h1>
           </div>
-          <div class="card-body">
-            <p class="prompt-line">请写下您的方子或药名，让老中医帮您掌掌眼</p>
-
-            <label for="medicineInput">药方 / 药名 / 成分 / 宣传内容</label>
-            <p class="field-tip">例如：中药方、保健品宣传、药品成分、朋友圈推荐话术、某药“包治百病”的广告词。</p>
-            <textarea id="medicineInput" placeholder="请把内容尽量写具体一些，例如药名、成分、功效说法、适合谁吃、不适合谁吃。"></textarea>
-
-            <div class="helper-list">
-              <div class="helper-item">看有没有“纯中药无副作用”“三天根治”“祖传秘方”这种过满的话。</div>
-              <div class="helper-item">看有没有写明禁忌、体质差异、与西药同服的风险。</div>
-              <div class="helper-item">看会不会误导老人自己乱吃、久吃、拖着不去医院。</div>
-            </div>
-
-            <div class="actions">
-              <button class="primary" id="analyzeBtn">请老中医看看</button>
-              <button class="secondary" id="sampleBtn" type="button">填入示例</button>
-              <button class="secondary" id="clearBtn" type="button">重新填写</button>
-            </div>
-
-            <div class="status" id="statusText">请先写下内容，再请老中医掌掌眼。</div>
-          </div>
-        </section>
-
-        <section class="result-panel">
-          <div class="result-stage" id="resultStage">
-            <div class="placeholder" id="placeholderBox">
-              <div>
-                <strong>看印章，先定心</strong>
-                <span>可以则见绿色圆印“中”，不妥则见红色方章“不中”，再细看缘由。</span>
-              </div>
-            </div>
-
-            <div class="loading" id="loadingBox">
-              <div class="loading-wheel"></div>
-              <div class="loading-text">正在翻阅医书，请稍候...</div>
-            </div>
-
-            <div class="vision" id="safeVision">
-              <div class="seal seal-round"><span>中</span></div>
-              <div class="vision-text">此方尚可，建议遵医嘱使用</div>
-            </div>
-
-            <div class="vision" id="unsafeVision">
-              <div class="seal seal-square"><span>不中</span></div>
-              <div class="vision-warning" id="warningText">老中医告诫：此方不稳，不可轻信，不可乱用。</div>
-            </div>
-          </div>
-
-          <div class="summary-bar">
-            <article class="chip">
-              <p class="chip-label">掌眼结果</p>
-              <p class="chip-value" id="chipVerdict">等待判断</p>
-            </article>
-            <article class="chip">
-              <p class="chip-label">建议动作</p>
-              <p class="chip-value" id="chipAction">先写清内容</p>
-            </article>
-            <article class="chip">
-              <p class="chip-label">风险印象</p>
-              <p class="chip-value" id="chipRisk">尚未辨明</p>
-            </article>
-          </div>
-
-          <article class="result-card" id="resultCard">
-            <div class="badge" id="badgeText">等待分析</div>
-            <h2 class="headline" id="headlineText">请先写下内容，再点击“请老中医看看”。</h2>
-            <p class="summary" id="summaryText">系统会从夸大宣传、禁忌不明、误导乱用、拖延就医等角度综合判断。</p>
-
-            <h3 class="section-title">缘由</h3>
-            <ol class="reasons" id="reasonsList"></ol>
-
-            <h3 class="section-title">老中医的话</h3>
-            <p class="expert-advice" id="expertAdvice">药讲究对证，话讲究有根有据。说得太神，往往就不稳当。</p>
-          </article>
-        </section>
-      </section>
-
-      <div class="footer-note">
-        <div class="notice">
-          温馨提示：本页面仅作风险识别参考，不能代替医院医生和药师判断。若涉及慢病、孕期、术后、肝肾功能异常或与西药同服，请优先咨询正规医院。
+          <p class="hero-text">
+            Presence does not announce itself. It gathers in the air, leans into the light,
+            and turns an ordinary second into something that stays.
+          </p>
         </div>
-      </div>
-    </div>
-  </main>
+      </section>
+
+      <section class="timeline-zone">
+        <div class="time-nav glass-panel reveal-panel" role="tablist" aria-label="Time Navigator">
+          <button class="time-tab" type="button" role="tab" aria-selected="false" aria-controls="time-panel" data-time-tab="past">
+            Past (Yesterday)
+          </button>
+          <button class="time-tab" type="button" role="tab" aria-selected="true" aria-controls="time-panel" data-time-tab="present">
+            Present (Today)
+          </button>
+          <button class="time-tab" type="button" role="tab" aria-selected="false" aria-controls="time-panel" data-time-tab="future">
+            Future (Tomorrow)
+          </button>
+        </div>
+
+        <section class="time-panel is-visible" id="time-panel" aria-live="polite">
+          <div class="content-grid" data-time-content></div>
+        </section>
+      </section>
+    </main>
+  </div>
 
   <script>
-    const body = document.body;
-    const medicineInput = document.getElementById("medicineInput");
-    const analyzeBtn = document.getElementById("analyzeBtn");
-    const sampleBtn = document.getElementById("sampleBtn");
-    const clearBtn = document.getElementById("clearBtn");
-    const statusText = document.getElementById("statusText");
-    const resultStage = document.getElementById("resultStage");
-    const placeholderBox = document.getElementById("placeholderBox");
-    const loadingBox = document.getElementById("loadingBox");
-    const safeVision = document.getElementById("safeVision");
-    const unsafeVision = document.getElementById("unsafeVision");
-    const warningText = document.getElementById("warningText");
-    const resultCard = document.getElementById("resultCard");
-    const badgeText = document.getElementById("badgeText");
-    const headlineText = document.getElementById("headlineText");
-    const summaryText = document.getElementById("summaryText");
-    const reasonsList = document.getElementById("reasonsList");
-    const expertAdvice = document.getElementById("expertAdvice");
-    const chipVerdict = document.getElementById("chipVerdict");
-    const chipAction = document.getElementById("chipAction");
-    const chipRisk = document.getElementById("chipRisk");
-
-    sampleBtn.addEventListener("click", () => {
-      medicineInput.value = "某保健品宣传语：纯中药配方，无任何副作用，三天降血糖，七天断根，不用去医院，坚持服用即可治好多年老病。成分：黄芪、葛根、苦瓜提取物。";
-      medicineInput.focus();
-      statusText.textContent = "已填入示例，可以请老中医看看。";
-    });
-
-    clearBtn.addEventListener("click", () => {
-      medicineInput.value = "";
-      renderIdle();
-      statusText.textContent = "内容已清空，请重新填写。";
-      medicineInput.focus();
-    });
-
-    analyzeBtn.addEventListener("click", analyzeMedicine);
-
-    function escapeHtml(text) {
-      return String(text)
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;")
-        .replaceAll("'", "&#39;");
-    }
-
-    function setBusy(busy) {
-      analyzeBtn.disabled = busy;
-      analyzeBtn.textContent = busy ? "老中医正在看方子..." : "请老中医看看";
-    }
-
-    function resetStage() {
-      placeholderBox.style.display = "block";
-      loadingBox.classList.remove("show");
-      safeVision.classList.remove("show");
-      unsafeVision.classList.remove("show");
-      resultStage.classList.remove("unsafe");
-      body.classList.remove("result-unsafe");
-    }
-
-    function showLoading() {
-      placeholderBox.style.display = "none";
-      loadingBox.classList.add("show");
-      safeVision.classList.remove("show");
-      unsafeVision.classList.remove("show");
-      resultStage.classList.remove("unsafe");
-      body.classList.remove("result-unsafe");
-    }
-
-    function renderIdle() {
-      resetStage();
-      resultCard.className = "result-card";
-      badgeText.className = "badge";
-      badgeText.textContent = "等待分析";
-      headlineText.textContent = "请先写下内容，再点击“请老中医看看”。";
-      summaryText.textContent = "系统会从夸大宣传、禁忌不明、误导乱用、拖延就医等角度综合判断。";
-      reasonsList.innerHTML = [
-        "先看药名或方子写得清不清楚。",
-        "再看功效说法是不是过满、过神。",
-        "最后看有没有禁忌不明、误导老人自己乱用的风险。"
-      ].map((item) => "<li>" + escapeHtml(item) + "</li>").join("");
-      expertAdvice.textContent = "药讲究对证，话讲究有根有据。说得太神，往往就不稳当。";
-      chipVerdict.textContent = "等待判断";
-      chipAction.textContent = "先写清内容";
-      chipRisk.textContent = "尚未辨明";
-    }
-
-    function renderResult(data) {
-      const verdict = data.verdict === "safe" ? "safe" : (data.verdict === "unsafe" ? "unsafe" : "uncertain");
-      const isSafe = verdict === "safe";
-      const reasons = Array.isArray(data.reasons) ? data.reasons.slice(0, 5) : [];
-
-      placeholderBox.style.display = "none";
-      loadingBox.classList.remove("show");
-
-      if (isSafe) {
-        safeVision.classList.add("show");
-        unsafeVision.classList.remove("show");
-        resultStage.classList.remove("unsafe");
-        body.classList.remove("result-unsafe");
-        resultCard.className = "result-card safe";
-        badgeText.className = "badge safe";
-        badgeText.textContent = "老中医判断：中";
-        chipVerdict.textContent = "绿色圆印“中”";
-        chipAction.textContent = "遵医嘱谨慎使用";
-        chipRisk.textContent = "低到中等风险";
-      } else {
-        unsafeVision.classList.add("show");
-        safeVision.classList.remove("show");
-        resultStage.classList.add("unsafe");
-        body.classList.add("result-unsafe");
-        resultCard.className = "result-card " + verdict;
-        badgeText.className = "badge " + verdict;
-        badgeText.textContent = "老中医判断：不中";
-        chipVerdict.textContent = "红色方章“不中”";
-        chipAction.textContent = "先别自行乱用";
-        chipRisk.textContent = "中到高风险";
-        warningText.textContent = data.expert_advice || "老中医告诫：此方不稳，不可轻信，不可乱用。";
-      }
-
-      headlineText.textContent = data.headline || (isSafe ? "此方尚可" : "此方不稳");
-      summaryText.textContent = data.summary || (isSafe ? "整体看暂无明显夸大之处，但仍应遵医嘱使用。" : "存在夸大宣传、禁忌不明或不宜自行使用的情况。");
-      reasonsList.innerHTML = reasons.map((item) => "<li>" + escapeHtml(item) + "</li>").join("");
-      expertAdvice.textContent = data.expert_advice || (isSafe ? "方虽可用，也得照体质、看分量，不可自作主张越吃越多。" : "药若不对路，好比柴火过旺，容易伤了脾胃，误了正治。");
-    }
-
-    async function analyzeMedicine() {
-      const medicine = medicineInput.value.trim();
-
-      if (!medicine) {
-        statusText.textContent = "请先写清楚方子或药名。";
-        medicineInput.focus();
-        return;
-      }
-
-      setBusy(true);
-      showLoading();
-      statusText.textContent = "正在翻阅医书，请稍候...";
-      chipVerdict.textContent = "正在辨别";
-      chipAction.textContent = "翻阅医书中";
-      chipRisk.textContent = "请稍候";
-
-      try {
-        const response = await fetch("/api/analyze", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({ medicine })
-        });
-
-        const data = await response.json();
-
-        if (!response.ok) {
-          throw new Error(data?.error || "请求失败");
+        window.timeViews = {
+      past: [
+        {
+          label: "Past",
+          title: "What disappears still leaves a glow.",
+          body: "Yesterday survives in fragments: softened light, distant footsteps, and the quiet after a voice has gone. Memory edits with tenderness."
+        },
+        {
+          label: "Echo",
+          title: "The smallest moments become the longest shadows.",
+          body: "A half-finished sentence, a hand near the window, a room holding the last warmth of evening. The past keeps what never asked to be noticed."
         }
-
-        renderResult(data);
-        statusText.textContent = "掌眼完毕，请看结果。";
-      } catch (error) {
-        resultCard.className = "result-card unsafe";
-        badgeText.className = "badge unsafe";
-        badgeText.textContent = "分析失败";
-        headlineText.textContent = "这次还没看明白。";
-        summaryText.textContent = error.message.includes("DEEPSEEK_API_KEY")
-          ? "后端尚未配置模型密钥，请先设置 DEEPSEEK_API_KEY。"
-          : error.message;
-        reasonsList.innerHTML = [
-          "请确认后端服务已经启动。",
-          "请确认 DEEPSEEK_API_KEY 已正确配置。",
-          "请确认当前网络可以访问模型接口。"
-        ].map((item) => "<li>" + escapeHtml(item) + "</li>").join("");
-        expertAdvice.textContent = "没把方子看明白之前，先莫急着下口。";
-        warningText.textContent = "老中医告诫：这会儿还没辨明白，先别乱用。";
-        unsafeVision.classList.add("show");
-        safeVision.classList.remove("show");
-        loadingBox.classList.remove("show");
-        placeholderBox.style.display = "none";
-        resultStage.classList.add("unsafe");
-        body.classList.add("result-unsafe");
-        chipVerdict.textContent = "分析失败";
-        chipAction.textContent = "先查服务配置";
-        chipRisk.textContent = "结果未获取";
-        statusText.textContent = "分析失败，请检查后端和密钥配置。";
-      } finally {
-        setBusy(false);
-      }
-    }
-
-    renderIdle();
+      ],
+      present: [
+        {
+          label: "State",
+          title: "Stillness as a form of clarity.",
+          body: "A calm surface can still carry depth. The present is not empty; it is simply clear enough to hear its own atmosphere."
+        },
+        {
+          label: "Rhythm",
+          title: "The day moves in small orbit.",
+          body: "Soft motion, softened contrast, and measured space allow the moment to breathe without losing its shape."
+        }
+      ],
+      future: [
+        {
+          label: "Future",
+          title: "What is coming can remain weightless.",
+          body: "Tomorrow does not need urgency. It can arrive like first light, quiet and exact, revealing form without forcing it."
+        },
+        {
+          label: "Promise",
+          title: "The unwritten has its own kind of beauty.",
+          body: "There is grace in what has not happened yet. The future stays luminous when it is allowed to remain open."
+        }
+      ]
+    };
   </script>
+  <script src="script.js"></script>
 </body>
 </html>
